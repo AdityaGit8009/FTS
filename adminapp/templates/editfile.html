@@ -94,7 +94,7 @@
                       <small class="text-muted">Currently attached document</small>
                     </div>
                   </div>
-                  <a href="{{ file.attachment.url }}" class="btn btn-sm btn-outline-primary" download>
+                  <a href="{% url 'file_attachment' file.pk %}" class="btn btn-sm btn-outline-primary" download>
                     <i class="ti ti-download me-1"></i> Download
                   </a>
                 </div>

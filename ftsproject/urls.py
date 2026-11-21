@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from mainapp import views
+from mainapp import downloads, views
 from adminapp.views import *
 from empapp.views import *
 from django.conf.urls.static import static
@@ -24,6 +24,8 @@ from django.conf import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('files/<int:id>/attachment/', downloads.attachment, name='file_attachment'),
+    path('media/attachments/<path:name>', downloads.attachment, name='legacy_attachment'),
     path('',views.index, name='index'),
     path('contact/',views.contact, name='contact'),
     path('adminlogin/',views.adminlogin, name='adminlogin'),
@@ -59,4 +61,4 @@ urlpatterns = [
 
 ]
 
-urlpatterns+=static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+urlpatterns += static(f'{settings.MEDIA_URL}profiles/', document_root=settings.MEDIA_ROOT / 'profiles')

@@ -101,7 +101,7 @@
                 </td>
                 <td>
                   {% if f.attachment %}
-                    <a href="{{ f.attachment.url }}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download Attachment" download>
+                    <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download Attachment" download>
                       <i class="ti ti-download" style="font-size: 1.1rem;"></i>
                     </a>
                   {% else %}

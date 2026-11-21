@@ -93,7 +93,7 @@
                     </td>
                     <td>
                       {% if f.attachment %}
-                        <a href="{{ f.attachment.url }}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
+                        <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
                           <i class="ti ti-download" style="font-size: 1rem;"></i>
                         </a>
                       {% else %}
@@ -173,7 +173,7 @@
                     </td>
                     <td>
                       {% if f.attachment %}
-                        <a href="{{ f.attachment.url }}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
+                        <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
                           <i class="ti ti-download" style="font-size: 1rem;"></i>
                         </a>
                       {% else %}
@@ -256,7 +256,7 @@
                     </td>
                     <td>
                       {% if f.attachment %}
-                        <a href="{{ f.attachment.url }}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
+                        <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
                           <i class="ti ti-download" style="font-size: 1rem;"></i>
                         </a>
                       {% else %}
@@ -336,7 +336,7 @@
                     </td>
                     <td>
                       {% if f.attachment %}
-                        <a href="{{ f.attachment.url }}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
+                        <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-light-primary rounded-circle p-1" title="Download" download>
                           <i class="ti ti-download" style="font-size: 1rem;"></i>
                         </a>
                       {% else %}
@@ -396,7 +396,7 @@
                             <div class="col-md-4">
                               <span class="text-muted small d-block">Attachment Document:</span>
                               {% if f.attachment %}
-                                <a href="{{ f.attachment.url }}" class="btn btn-sm btn-link-primary px-0 py-0 fw-bold" download><i class="ti ti-download me-1"></i> Download</a>
+                                <a href="{% url 'file_attachment' f.pk %}" class="btn btn-sm btn-link-primary px-0 py-0 fw-bold" download><i class="ti ti-download me-1"></i> Download</a>
                               {% else %}
                                 <span class="text-muted small">No File</span>
                               {% endif %}
