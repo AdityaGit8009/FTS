@@ -205,7 +205,7 @@ The configured email backend currently prints messages to the development consol
 - [ ] Add searchable, filterable, paginated file listings.
 - [ ] Add file-processing notifications and reminders.
 - [ ] Build exportable audit and analytics reports.
-- [ ] Add automated tests and continuous integration.
+- [x] Exercise file workflows and deployment settings in GitHub Actions.
 - [ ] Add production deployment configuration and environment-based settings.
 - [ ] Introduce API endpoints for integration with external systems.
 
@@ -246,3 +246,5 @@ The default setup opens the included development database. Set the following env
 | FTS_ALLOWED_HOSTS | Comma-separated hostnames accepted by this instance. |
 
 If an existing installation used the old development signing key, users may need to sign in again when the key changes.
+
+Run `python manage.py test --noinput` to execute the Django tests against a disposable database. GitHub runs this suite on pushes and pull requests.
