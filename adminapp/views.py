@@ -1,15 +1,14 @@
 from django.shortcuts import render,redirect
 from django.contrib import messages
 from django.utils import timezone
-from mainapp.models import *
+from mainapp.access import admin_required
+from mainapp.models import Department, Employee, File, FileMovement, LoginInfo
 from django.db.models import ProtectedError
 
 
 # Create your views here.
+@admin_required
 def admindash(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     
     # 1. Base counts
@@ -56,10 +55,8 @@ def adminlogout(request):
         messages.success(request, "Logged out Successfully")
     return redirect('adminlogin')
     
+@admin_required
 def adddept(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     context = {
         'adminid' : adminid,
@@ -77,10 +74,8 @@ def adddept(request):
 
 
 
+@admin_required
 def viewdept(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     depts= Department.objects.all()
     context = {
@@ -89,10 +84,8 @@ def viewdept(request):
     }
     return render(request, "viewdept.html", context)    
 
+@admin_required
 def viewemp(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     depts = Department.objects.all()
     emp1 = Employee.objects.all()
@@ -107,10 +100,8 @@ def viewemp(request):
 
 
  
+@admin_required
 def addemp(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     depts= Department.objects.all()
 
@@ -136,10 +127,8 @@ def addemp(request):
     return render(request, "addemp.html", context)    
 
 
+@admin_required
 def changepass(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid=request.session.get('adminid')
     
     if request.method == "POST":
@@ -171,10 +160,8 @@ def changepass(request):
     }
     return render(request, "changepass.html", context) 
 
+@admin_required
 def editemp(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid = request.session.get('adminid')
     try:
         emp = Employee.objects.get(id=id)
@@ -227,10 +214,8 @@ def editemp(request, id):
     }
     return render(request, "editemp.html", context)
 
+@admin_required
 def deleteemp(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     try:
         emp = Employee.objects.get(id=id)
         emp.log.delete() # Deleting LoginInfo will automatically cascade to Employee delete
@@ -241,10 +226,8 @@ def deleteemp(request, id):
         messages.error(request, "Cannot delete employee: they are associated with active or past files/movements.")
     return redirect('viewemp') 
 
+@admin_required
 def editdept(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid = request.session.get('adminid')
     try:
         dept = Department.objects.get(id=id)
@@ -269,10 +252,8 @@ def editdept(request, id):
     }
     return render(request, "editdept.html", context)
 
+@admin_required
 def deletedept(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     try:
         dept = Department.objects.get(id=id)
         if Employee.objects.filter(department=dept).exists():
@@ -286,10 +267,8 @@ def deletedept(request, id):
         messages.error(request, "Cannot delete department: some employees in this department are associated with active or past files.")
     return redirect('viewdept') 
 
+@admin_required
 def viewallfiles(request):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid = request.session.get('adminid')
     
     from django.db.models import Prefetch
@@ -305,10 +284,8 @@ def viewallfiles(request):
     }
     return render(request, "viewallfiles.html", context) 
 
+@admin_required
 def editfile(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     adminid = request.session.get('adminid')
     try:
         file_obj = File.objects.get(id=id)
@@ -377,10 +354,8 @@ def editfile(request, id):
     }
     return render(request, "editfile.html", context)
 
+@admin_required
 def deletefile(request, id):
-    if 'adminid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('adminlogin')
     try:
         file_obj = File.objects.get(id=id)
         file_obj.delete()

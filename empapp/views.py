@@ -1,26 +1,19 @@
 from django.shortcuts import render,redirect
 from django.contrib import messages
-from django.utils import timezone
 from django.db.models import Q, Prefetch
 from mainapp import workflow
+from mainapp.access import employee_required
 from mainapp.forms import FileDetailsForm
-from mainapp.models import *
+from mainapp.models import File, FileMovement
 from .forms import AssignmentForm
 
 
 # Create your views here.
+@employee_required
 def empdash(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid=request.session.get('eid')
-    
-    try:
-        emp = Employee.objects.get(email=eid)
-    except Employee.DoesNotExist:
-        messages.error(request, "Employee profile not found")
-        return redirect('userlogin')
-        
+    emp = request.employee
+    eid = emp.log.username
+
     # 1. Employee-specific counts
     # Files initiated by the employee
     initiated_files = File.objects.filter(initiated_by=emp)
@@ -66,24 +59,22 @@ def emplogout(request):
         messages.success(request, "Logged out Successfully")
     return redirect('userlogin')
     
+@employee_required
 def viewprofile(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid=request.session.get('eid')
-    emp = Employee.objects.get(email=eid)
+    emp = request.employee
+    eid = emp.log.username
+
     context = {
         'eid': eid,
         'emp' :emp, 
     }
     return render(request, "viewprofile.html", context)
 
+@employee_required
 def updateprofile(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid=request.session.get('eid')
-    emp = Employee.objects.get(email=eid)
+    emp = request.employee
+    eid = emp.log.username
+
     context = {
         'eid': eid,
         'emp' :emp, 
@@ -104,17 +95,11 @@ def updateprofile(request):
         return redirect('viewprofile')
     return render(request, "updateprofile.html", context)
 
+@employee_required
 def initiatefile(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-    except Employee.DoesNotExist:
-        messages.error(request, "Employee profile not found")
-        return redirect('userlogin')
-        
+    emp = request.employee
+    eid = emp.log.username
+
     data = request.POST if request.method == "POST" else None
     details = FileDetailsForm(data, request.FILES)
     assignment = AssignmentForm(data, employee=emp, allow_self=True)
@@ -135,17 +120,11 @@ def initiatefile(request):
     }
     return render(request, "initiatefile.html", context)
 
+@employee_required
 def viewfiles(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-    except Employee.DoesNotExist:
-        messages.error(request, "Employee profile not found")
-        return redirect('userlogin')
-        
+    emp = request.employee
+    eid = emp.log.username
+
     movements = FileMovement.objects.select_related(
         "from_employee__department", "to_employee__department",
     ).order_by("moved_at", "pk")
@@ -173,18 +152,15 @@ def viewfiles(request):
     }
     return render(request, "viewfiles.html", context)
 
+@employee_required
 def emp_editfile(request, id):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-        file_obj = File.objects.get(id=id)
-    except (Employee.DoesNotExist, File.DoesNotExist):
-        messages.error(request, "Resource not found")
-        return redirect('viewfiles')
-        
+    emp = request.employee
+    eid = emp.log.username
+    file_obj = File.objects.filter(pk=id).first()
+    if file_obj is None:
+        messages.error(request, "File not found")
+        return redirect("viewfiles")
+
     # Check permissions
     if file_obj.current_holder != emp and file_obj.initiated_by != emp:
         messages.error(request, "Unauthorized to edit this file")
@@ -210,18 +186,14 @@ def emp_editfile(request, id):
     }
     return render(request, "emp_editfile.html", context)
 
+@employee_required
 def emp_deletefile(request, id):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-        file_obj = File.objects.get(id=id)
-    except (Employee.DoesNotExist, File.DoesNotExist):
-        messages.error(request, "Resource not found")
-        return redirect('viewfiles')
-        
+    emp = request.employee
+    file_obj = File.objects.filter(pk=id).first()
+    if file_obj is None:
+        messages.error(request, "File not found")
+        return redirect("viewfiles")
+
     # Check permissions: only initiator can delete
     if file_obj.initiated_by != emp:
         messages.error(request, "Only the file initiator can delete it")
@@ -231,18 +203,15 @@ def emp_deletefile(request, id):
     messages.success(request, "File deleted successfully!")
     return redirect('viewfiles')
 
+@employee_required
 def forwardfile(request, id):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-        file_obj = File.objects.get(id=id)
-    except (Employee.DoesNotExist, File.DoesNotExist):
-        messages.error(request, "Resource not found")
-        return redirect('viewfiles')
-        
+    emp = request.employee
+    eid = emp.log.username
+    file_obj = File.objects.filter(pk=id).first()
+    if file_obj is None:
+        messages.error(request, "File not found")
+        return redirect("viewfiles")
+
     if file_obj.current_holder != emp or file_obj.status == "CLOSED":
         messages.error(request, "You cannot forward this file")
         return redirect('viewfiles')
@@ -267,18 +236,15 @@ def forwardfile(request, id):
     }
     return render(request, "forwardfile.html", context)
 
+@employee_required
 def returnfile(request, id):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-        file_obj = File.objects.get(id=id)
-    except (Employee.DoesNotExist, File.DoesNotExist):
-        messages.error(request, "Resource not found")
-        return redirect('viewfiles')
-        
+    emp = request.employee
+    eid = emp.log.username
+    file_obj = File.objects.filter(pk=id).first()
+    if file_obj is None:
+        messages.error(request, "File not found")
+        return redirect("viewfiles")
+
     if file_obj.current_holder != emp or file_obj.status == "CLOSED":
         messages.error(request, "You cannot return this file")
         return redirect('viewfiles')
@@ -307,18 +273,15 @@ def returnfile(request, id):
     }
     return render(request, "returnfile.html", context)
 
+@employee_required
 def closefile(request, id):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-        file_obj = File.objects.get(id=id)
-    except (Employee.DoesNotExist, File.DoesNotExist):
-        messages.error(request, "Resource not found")
-        return redirect('viewfiles')
-        
+    emp = request.employee
+    eid = emp.log.username
+    file_obj = File.objects.filter(pk=id).first()
+    if file_obj is None:
+        messages.error(request, "File not found")
+        return redirect("viewfiles")
+
     # Check permission: Only the initiator of the file can close it
     if file_obj.initiated_by != emp:
         messages.error(request, "Only the file initiator can close it")
@@ -345,17 +308,11 @@ def closefile(request, id):
     }
     return render(request, "closefile.html", context)
 
+@employee_required
 def emp_changepass(request):
-    if 'eid' not in request.session:
-        messages.error(request, "Please login first")
-        return redirect('userlogin')
-    eid = request.session.get('eid')
-    try:
-        emp = Employee.objects.get(email=eid)
-    except Employee.DoesNotExist:
-        messages.error(request, "Employee profile not found")
-        return redirect('userlogin')
-        
+    emp = request.employee
+    eid = emp.log.username
+
     if request.method == "POST":
         old_pass = request.POST.get('old_pass')
         new_pass = request.POST.get('new_pass')
