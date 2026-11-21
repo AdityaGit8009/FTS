@@ -161,7 +161,7 @@
                       {% endif %}
                     </td>
                     <td>
-                      {% with last_mv=f.movements.all.last %}
+                      {% with last_mv=f.last_receipt %}
                         {% if last_mv and last_mv.from_employee %}
                           <span class="fw-medium text-dark d-block">{{ last_mv.from_employee.name }}</span>
                           <span class="text-muted small">{{ last_mv.from_employee.department.dept_name }}</span>
@@ -181,7 +181,7 @@
                       {% endif %}
                     </td>
                     <td>
-                      {% with last_mv=f.movements.all.last %}
+                      {% with last_mv=f.last_receipt %}
                         {% if last_mv %}
                           <span class="text-secondary small">{{ last_mv.moved_at|date:"d M Y, h:i A" }}</span>
                         {% else %}
@@ -406,7 +406,7 @@
                           <div class="position-relative ps-4 timeline-wrapper mt-4">
                             <div class="timeline-line position-absolute start-0 top-0 bottom-0 bg-secondary bg-opacity-25" style="width: 2px; left: 15px !important;"></div>
                             
-                            {% for mv in f.movements.all %}
+                            {% for mv in f.timeline %}
                             <div class="position-relative mb-4 timeline-item" style="padding-left: 20px;">
                               <div class="position-absolute d-flex align-items-center justify-content-center rounded-circle 
                                 {% if mv.action == 'CREATE' %}bg-success text-white

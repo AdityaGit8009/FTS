@@ -1,4 +1,6 @@
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from mainapp.models import File, FileMovement
@@ -53,3 +55,20 @@ class FileRoutingTests(TrackerFixtures, TestCase):
         response = self.client.get(reverse("viewfiles"))
         self.assertCountEqual(response.context["handled_files"], [held, handled])
         self.assertNotContains(response, "Other colleague file")
+
+    def test_directory_query_count_is_independent_of_the_number_of_files(self):
+        def incoming(title):
+            file = File.objects.create(title=title, initiated_by=self.author, current_holder=self.reviewer)
+            FileMovement.objects.create(file=file, action="CREATE", from_employee=self.author, to_employee=self.reviewer)
+
+        incoming("First record")
+        self.sign_in(self.reviewer)
+        self.client.get(reverse("viewfiles"))
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(reverse("viewfiles"))
+        for index in range(4):
+            incoming(f"Additional record {index}")
+        with CaptureQueriesContext(connection) as many:
+            response = self.client.get(reverse("viewfiles"))
+        self.assertContains(response, "Additional record 3")
+        self.assertEqual(len(many), len(one))

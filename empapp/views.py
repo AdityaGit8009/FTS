@@ -170,21 +170,22 @@ def viewfiles(request):
         messages.error(request, "Employee profile not found")
         return redirect('userlogin')
         
-    # 1. Pending Actions Queue (holding files)
-    pending_files = File.objects.filter(current_holder=emp).exclude(status="CLOSED")
-    
-    # 2. Received Files (holding files where current_holder = emp, but initiated_by != emp)
-    received_files = pending_files.exclude(initiated_by=emp)
-    
-    # 3. Initiated Files
-    initiated_files = File.objects.filter(initiated_by=emp)
-    
-    # 4. Handled Files History
-    movements_prefetch = Prefetch(
-        'movements',
-        queryset=FileMovement.objects.select_related('from_employee', 'to_employee').order_by('moved_at')
+    movements = FileMovement.objects.select_related(
+        "from_employee__department", "to_employee__department",
+    ).order_by("moved_at", "pk")
+    handled_files = list(
+        File.objects.visible_to(emp)
+        .select_related("initiated_by__department", "current_holder__department")
+        .prefetch_related(Prefetch("movements", queryset=movements, to_attr="timeline"))
+        .order_by("-created_at", "-pk")
     )
-    handled_files = File.objects.visible_to(emp).prefetch_related(movements_prefetch).order_by('-created_at')
+    pending_files = [file for file in handled_files if file.current_holder_id == emp.pk and file.status != "CLOSED"]
+    received_files = [file for file in pending_files if file.initiated_by_id != emp.pk]
+    initiated_files = [file for file in handled_files if file.initiated_by_id == emp.pk]
+    for file in received_files:
+        file.last_receipt = next(
+            (movement for movement in reversed(file.timeline) if movement.to_employee_id == emp.pk), None,
+        )
 
     context = {
         'eid': eid,
