@@ -136,10 +136,10 @@ source .venv/bin/activate
 
 ### 4. Install dependencies
 
-The repository does not currently include a dependency lockfile or `requirements.txt` at its root. Install the framework and image-handling dependency:
+Install the dependencies for the Django application and uploaded images.
 
 ```bash
-python -m pip install "Django>=5.2,<5.3" Pillow
+python -m pip install -r requirements.txt
 ```
 
 ### 5. Prepare the database
