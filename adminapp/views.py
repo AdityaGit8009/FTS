@@ -1,5 +1,6 @@
 from django.shortcuts import render,redirect
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.utils import timezone
 from mainapp.access import admin_required
 from mainapp.models import Department, Employee, File, FileMovement, LoginInfo
@@ -215,6 +216,7 @@ def editemp(request, id):
     return render(request, "editemp.html", context)
 
 @admin_required
+@require_POST
 def deleteemp(request, id):
     try:
         emp = Employee.objects.get(id=id)
@@ -253,6 +255,7 @@ def editdept(request, id):
     return render(request, "editdept.html", context)
 
 @admin_required
+@require_POST
 def deletedept(request, id):
     try:
         dept = Department.objects.get(id=id)
@@ -355,6 +358,7 @@ def editfile(request, id):
     return render(request, "editfile.html", context)
 
 @admin_required
+@require_POST
 def deletefile(request, id):
     try:
         file_obj = File.objects.get(id=id)

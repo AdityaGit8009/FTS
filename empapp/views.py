@@ -1,5 +1,6 @@
 from django.shortcuts import render,redirect
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.db.models import Q, Prefetch
 from mainapp import workflow
 from mainapp.access import employee_required
@@ -187,6 +188,7 @@ def emp_editfile(request, id):
     return render(request, "emp_editfile.html", context)
 
 @employee_required
+@require_POST
 def emp_deletefile(request, id):
     emp = request.employee
     file_obj = File.objects.filter(pk=id).first()

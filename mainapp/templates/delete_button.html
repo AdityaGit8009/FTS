@@ -1,0 +1,7 @@
+<form method="post" action="{{ delete_url }}" class="d-inline"
+      data-confirm="{{ confirmation }}" onsubmit="return window.confirm(this.dataset.confirm)">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-sm btn-light-danger rounded px-2 py-1" aria-label="Delete {{ record_label }}">
+    <i class="ti ti-trash me-1" aria-hidden="true"></i> Delete
+  </button>
+</form>

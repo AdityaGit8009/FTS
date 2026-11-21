@@ -51,9 +51,8 @@
                     <a href="{% url 'editdept' d.id %}" class="btn btn-sm btn-light-primary rounded px-3 py-1">
                       <i class="ti ti-edit me-1"></i> Edit
                     </a>
-                    <a href="{% url 'deletedept' d.id %}" class="btn btn-sm btn-light-danger rounded px-3 py-1" onclick="return confirm('Are you sure you want to delete department \'{{ d.dept_name }}\'? WARNING: Deleting this department will also delete all employees belonging to it!');">
-                      <i class="ti ti-trash me-1"></i> Delete
-                    </a>
+                    {% url 'deletedept' d.id as delete_url %}
+                    {% include 'delete_button.html' with record_label=d.dept_name confirmation="Delete this empty department?" %}
                   </div>
                 </td>
               </tr>

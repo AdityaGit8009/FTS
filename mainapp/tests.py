@@ -32,7 +32,7 @@ class FtsSystemTests(TestCase):
         session.save()
         
         # Attempt to delete department
-        response = self.client.get(reverse('deletedept', args=[self.dept.id]))
+        response = self.client.post(reverse('deletedept', args=[self.dept.id]))
         
         # Verify department was NOT deleted because employees exist
         self.assertTrue(Department.objects.filter(id=self.dept.id).exists())
