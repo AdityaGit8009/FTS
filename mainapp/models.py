@@ -26,7 +26,19 @@ class Employee(models.Model):
     address = models.TextField()
 
 
+class FileQuerySet(models.QuerySet):
+    def visible_to(self, employee):
+        return self.filter(
+            models.Q(initiated_by=employee)
+            | models.Q(current_holder=employee)
+            | models.Q(movements__from_employee=employee)
+            | models.Q(movements__to_employee=employee)
+        ).distinct()
+
+
 class File(models.Model):
+    objects = FileQuerySet.as_manager()
+
     STATUS_CHOICES = [
         ("OPEN", "Open"),
         ("IN_PROGRESS", "In Progress"),

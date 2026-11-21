@@ -184,10 +184,8 @@ def viewfiles(request):
         'movements',
         queryset=FileMovement.objects.select_related('from_employee', 'to_employee').order_by('moved_at')
     )
-    handled_files = File.objects.filter(
-        Q(initiated_by=emp) | Q(movements__from_employee=emp) | Q(movements__to_employee=emp)
-    ).distinct().prefetch_related(movements_prefetch).order_by('-created_at')
-    
+    handled_files = File.objects.visible_to(emp).prefetch_related(movements_prefetch).order_by('-created_at')
+
     context = {
         'eid': eid,
         'emp': emp,

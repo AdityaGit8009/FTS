@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from mainapp.models import File
+from mainapp.models import File, FileMovement
 from mainapp.testing import TrackerFixtures
 
 
@@ -41,3 +41,15 @@ class FileRoutingTests(TrackerFixtures, TestCase):
             ("RETURN", self.colleague.pk, self.reviewer.pk, "Checked"),
             ("CLOSE", self.author.pk, None, "Filed"),
         ])
+
+    def test_history_includes_current_holder_and_previous_participants(self):
+        held = File.objects.create(title="Legacy handoff", initiated_by=self.author, current_holder=self.reviewer)
+        handled = File.objects.create(title="Past handoff", initiated_by=self.author, current_holder=self.colleague)
+        for _ in range(2):
+            FileMovement.objects.create(file=handled, from_employee=self.reviewer, to_employee=self.colleague, action="FORWARD")
+        File.objects.create(title="Other colleague file", initiated_by=self.colleague, current_holder=self.colleague)
+
+        self.sign_in(self.reviewer)
+        response = self.client.get(reverse("viewfiles"))
+        self.assertCountEqual(response.context["handled_files"], [held, handled])
+        self.assertNotContains(response, "Other colleague file")
