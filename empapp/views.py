@@ -2,6 +2,7 @@ from django.shortcuts import render,redirect
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Q, Prefetch
+from mainapp import workflow
 from mainapp.forms import FileDetailsForm
 from mainapp.models import *
 from .forms import AssignmentForm
@@ -121,20 +122,8 @@ def initiatefile(request):
     if request.method == "POST" and details.is_valid() and assignment.is_valid():
         target_emp = assignment.cleaned_data["emp_id"] or emp
         remarks = request.POST.get("remarks", "").strip()
-        file_obj = details.save(commit=False)
-        file_obj.initiated_by = emp
-        file_obj.current_holder = target_emp
-        file_obj.save()
+        file_obj = workflow.initiate(details.save(commit=False), emp, target_emp, remarks)
 
-        # Log CREATE action
-        FileMovement.objects.create(
-            file=file_obj,
-            from_employee=emp,
-            to_employee=target_emp,
-            action="CREATE",
-            remarks=remarks if remarks else "File Initiated"
-        )
-        
         messages.success(request, f"File {file_obj.file_no} initiated successfully!")
         return redirect('viewfiles')
         

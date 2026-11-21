@@ -1,8 +1,12 @@
+from unittest.mock import patch
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from mainapp import workflow
 from mainapp.models import File, FileMovement
 from mainapp.testing import TrackerFixtures
 
@@ -101,4 +105,11 @@ class FileRoutingTests(TrackerFixtures, TestCase):
         self.assertContains(response, "Keep this description")
         self.assertContains(response, "Keep this remark")
         self.assertContains(response, f'value="{self.reviewer.pk}" selected')
+        self.assertFalse(File.objects.exists())
+
+    def test_initial_movement_failure_rolls_back_creation_before_upload(self):
+        file = File(title="Unfinished", attachment=SimpleUploadedFile("order.pdf", b"test document"))
+        with patch.object(FileMovement.objects, "create", side_effect=RuntimeError("audit unavailable")):
+            with self.assertRaisesMessage(RuntimeError, "audit unavailable"):
+                workflow.initiate(file, self.author, self.reviewer, "")
         self.assertFalse(File.objects.exists())
