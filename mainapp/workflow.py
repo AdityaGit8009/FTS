@@ -1,6 +1,8 @@
 from django.db import transaction
 
-from .models import FileMovement
+from django.utils import timezone
+
+from .models import File, FileMovement
 
 
 @transaction.atomic
@@ -19,3 +21,41 @@ def initiate(file, author, recipient, remarks):
         file.attachment = attachment
         file.save(update_fields=["attachment"])
     return file
+
+
+def return_recipient(file, holder):
+    arrival = (
+        file.movements.filter(to_employee=holder, from_employee__isnull=False)
+        .exclude(from_employee=holder).select_related("from_employee")
+        .order_by("-moved_at", "-pk").first()
+    )
+    return arrival.from_employee if arrival else file.initiated_by
+
+
+@transaction.atomic
+def handoff(file, sender, recipient, action, remarks):
+    if action not in {"FORWARD", "RETURN"}:
+        raise ValueError("Unknown handoff action")
+    if sender == recipient or (action == "RETURN" and return_recipient(file, sender) != recipient):
+        return False
+    updated = File.objects.filter(pk=file.pk, current_holder=sender).exclude(status="CLOSED").update(
+        current_holder=recipient, status="IN_PROGRESS",
+    )
+    if updated:
+        FileMovement.objects.create(
+            file=file, from_employee=sender, to_employee=recipient, action=action,
+            remarks=remarks or {"FORWARD": "Forwarded", "RETURN": "Returned"}[action],
+        )
+    return bool(updated)
+
+
+@transaction.atomic
+def close(file, initiator, remarks):
+    updated = File.objects.filter(pk=file.pk, initiated_by=initiator).exclude(status="CLOSED").update(
+        status="CLOSED", closed_at=timezone.now(),
+    )
+    if updated:
+        FileMovement.objects.create(
+            file=file, from_employee=initiator, action="CLOSE", remarks=remarks or "Closed",
+        )
+    return bool(updated)

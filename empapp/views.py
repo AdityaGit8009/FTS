@@ -252,19 +252,10 @@ def forwardfile(request, id):
         target_emp = assignment.cleaned_data["emp_id"]
         remarks = request.POST.get("remarks", "")
 
-        file_obj.current_holder = target_emp
-        if file_obj.status == "OPEN":
-            file_obj.status = "IN_PROGRESS"
-        file_obj.save()
-        
-        FileMovement.objects.create(
-            file=file_obj,
-            from_employee=emp,
-            to_employee=target_emp,
-            action="FORWARD",
-            remarks=remarks if remarks else "Forwarded"
-        )
-        
+        if not workflow.handoff(file_obj, emp, target_emp, "FORWARD", remarks.strip()):
+            messages.error(request, "The file assignment changed. Refresh your queue.")
+            return redirect("viewfiles")
+
         messages.success(request, f"File {file_obj.file_no} forwarded to {target_emp.name}!")
         return redirect('viewfiles')
         
@@ -292,13 +283,8 @@ def returnfile(request, id):
         messages.error(request, "You cannot return this file")
         return redirect('viewfiles')
         
-    # Find previous holder
-    last_movement = FileMovement.objects.filter(file=file_obj, to_employee=emp).order_by('-moved_at').first()
-    if last_movement and last_movement.from_employee and last_movement.from_employee != emp:
-        target_emp = last_movement.from_employee
-    else:
-        target_emp = file_obj.initiated_by
-        
+    target_emp = workflow.return_recipient(file_obj, emp)
+
     if target_emp == emp:
         messages.error(request, "You cannot return a file to yourself.")
         return redirect('viewfiles')
@@ -306,17 +292,10 @@ def returnfile(request, id):
     if request.method == "POST":
         remarks = request.POST.get('remarks', '')
         
-        file_obj.current_holder = target_emp
-        file_obj.save()
-        
-        FileMovement.objects.create(
-            file=file_obj,
-            from_employee=emp,
-            to_employee=target_emp,
-            action="RETURN",
-            remarks=remarks if remarks else "Returned"
-        )
-        
+        if not workflow.handoff(file_obj, emp, target_emp, "RETURN", remarks.strip()):
+            messages.error(request, "The file assignment changed. Refresh your queue.")
+            return redirect("viewfiles")
+
         messages.success(request, f"File {file_obj.file_no} returned to {target_emp.name}!")
         return redirect('viewfiles')
         
@@ -352,18 +331,10 @@ def closefile(request, id):
     if request.method == "POST":
         remarks = request.POST.get('remarks', '')
         
-        file_obj.status = "CLOSED"
-        file_obj.closed_at = timezone.now()
-        file_obj.save()
-        
-        FileMovement.objects.create(
-            file=file_obj,
-            from_employee=emp,
-            to_employee=None,
-            action="CLOSE",
-            remarks=remarks if remarks else "Closed"
-        )
-        
+        if not workflow.close(file_obj, emp, remarks.strip()):
+            messages.error(request, "The file is already closed or unavailable.")
+            return redirect("viewfiles")
+
         messages.success(request, f"File {file_obj.file_no} closed successfully!")
         return redirect('viewfiles')
         

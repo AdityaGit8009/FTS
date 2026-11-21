@@ -113,3 +113,20 @@ class FileRoutingTests(TrackerFixtures, TestCase):
             with self.assertRaisesMessage(RuntimeError, "audit unavailable"):
                 workflow.initiate(file, self.author, self.reviewer, "")
         self.assertFalse(File.objects.exists())
+
+    def test_stale_handoffs_and_repeated_closes_cannot_append_movements(self):
+        file = File.objects.create(title="Review", initiated_by=self.author, current_holder=self.author)
+        self.assertTrue(workflow.handoff(file, self.author, self.reviewer, "FORWARD", "First"))
+        self.assertFalse(workflow.handoff(file, self.author, self.colleague, "FORWARD", "Stale"))
+        self.assertTrue(workflow.close(file, self.author, "Complete"))
+        self.assertFalse(workflow.close(file, self.author, "Again"))
+        self.assertFalse(workflow.handoff(file, self.reviewer, self.author, "RETURN", "Late"))
+        self.assertEqual(list(file.movements.values_list("action", flat=True)), ["FORWARD", "CLOSE"])
+
+    def test_movement_failure_restores_the_previous_holder(self):
+        file = File.objects.create(title="Pending", initiated_by=self.author, current_holder=self.author)
+        with patch.object(FileMovement.objects, "create", side_effect=RuntimeError("audit unavailable")):
+            with self.assertRaisesMessage(RuntimeError, "audit unavailable"):
+                workflow.handoff(file, self.author, self.reviewer, "FORWARD", "")
+        file.refresh_from_db()
+        self.assertEqual((file.current_holder, file.status), (self.author, "OPEN"))
