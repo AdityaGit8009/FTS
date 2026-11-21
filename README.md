@@ -232,3 +232,17 @@ Please avoid including real employee information, secrets, or private uploaded d
 ⭐ If you find this project useful, consider starring the repository.
 
 </div>
+
+## Local configuration
+
+The default setup opens the included development database. Set the following environment variables before starting Django to isolate a run.
+
+| Setting | Use |
+| --- | --- |
+| FTS_SQLITE_PATH | Path to a separate SQLite file. Run migrations on that database before use. |
+| FTS_MEDIA_ROOT | Directory for uploads created by this instance. |
+| FTS_DEBUG | Set to 0 to disable development debug responses. |
+| FTS_SECRET_KEY | Private signing key required when debug mode is off. |
+| FTS_ALLOWED_HOSTS | Comma-separated hostnames accepted by this instance. |
+
+If an existing installation used the old development signing key, users may need to sign in again when the key changes.
