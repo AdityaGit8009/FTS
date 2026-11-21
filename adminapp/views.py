@@ -51,7 +51,7 @@ def admindash(request):
 
 def adminlogout(request):
     if 'adminid' in request.session:
-        del request.session['adminid']
+        request.session.flush()
         messages.success(request, "Logged out Successfully")
     return redirect('adminlogin')
     

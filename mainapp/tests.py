@@ -58,11 +58,10 @@ class FtsSystemTests(TestCase):
         self.assertEqual(file_obj.status, "OPEN")
         self.assertRedirects(response, reverse('viewfiles'))
         
-        # Log in as emp1 (initiator)
-        session = self.client.session
-        session['eid'] = 'emp1@fts.com'
-        session.save()
-        
+        self.client.post(reverse("userlogin"), {
+            "username": self.emp1.email, "password": "password123",
+        })
+
         # Attempt to close the file as emp1
         response = self.client.post(reverse('closefile', args=[file_obj.id]), {'remarks': 'Resolution complete'})
         

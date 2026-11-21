@@ -10,14 +10,26 @@ def session_employee(request):
     username = request.session.get("eid")
     if not username:
         return None
-    return Employee.objects.select_related("department", "log").filter(
-        log__username=username, log__usertype="employee",
-    ).first()
+    matches = Employee.objects.select_related("department", "log").filter(log__username=username, log__usertype="employee")
+    if "account_id" in request.session:
+        matches = matches.filter(log_id=request.session["account_id"])
+    employee = matches.first()
+    if employee and "account_id" not in request.session:
+        request.session["account_id"] = employee.log_id
+    return employee
 
 
 def session_admin(request):
     username = request.session.get("adminid")
-    return bool(username) and LoginInfo.objects.filter(username=username, usertype="admin").exists()
+    if not username:
+        return False
+    matches = LoginInfo.objects.filter(username=username, usertype="admin")
+    if "account_id" in request.session:
+        return matches.filter(pk=request.session["account_id"]).exists()
+    account_id = matches.values_list("pk", flat=True).first()
+    if account_id is not None:
+        request.session["account_id"] = account_id
+    return account_id is not None
 
 
 def employee_required(view):

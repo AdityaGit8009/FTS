@@ -55,7 +55,7 @@ def empdash(request):
 
 def emplogout(request):
     if 'eid' in request.session:
-        del request.session['eid']
+        request.session.flush()
         messages.success(request, "Logged out Successfully")
     return redirect('userlogin')
     

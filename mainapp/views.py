@@ -11,37 +11,29 @@ def index(request):
         return render(request, "index.html")
 def contact(request):
         return render(request, "contact.html")
+def portal_login(request, role, session_key, login_name, dashboard):
+    if request.method == "POST":
+        account = LoginInfo.objects.filter(
+            username=request.POST.get("username"), password=request.POST.get("password"), usertype=role,
+        ).first()
+        if account is None:
+            messages.warning(request, "Invalid username or password.")
+            return redirect(login_name)
+        request.session.flush()
+        request.session[session_key] = account.username
+        request.session["account_id"] = account.pk
+        messages.success(request, f"Welcome, {role}.")
+        return redirect(dashboard)
+    return render(request, f"{login_name}.html")
+
+
 def adminlogin(request):
-        if request.method == "POST":
-                username = request.POST.get('username')
-                password = request.POST.get('password')
-                try:
-                        admin=LoginInfo.objects.get(username=username,password=password,usertype="admin")
-                        if admin is not None:
-                                messages.success(request, "welcome Admin")
-                                request.session['adminid']=admin.username
-                                return redirect('admindash')
-                        pass
-                except LoginInfo.DoesNotExist:
-                        messages.warning(request, "Invailid username or password")
-                        return redirect('adminlogin')
-        return render(request, "adminlogin.html")
+    return portal_login(request, "admin", "adminid", "adminlogin", "admindash")
+
 
 def userlogin(request):
-        if request.method == "POST":
-                        username = request.POST.get('username')
-                        password = request.POST.get('password')
-                        try:
-                                emp=LoginInfo.objects.get(username=username,password=password,usertype="employee")
-                                if emp is not None:
-                                        messages.success(request, "welcome Employee")
-                                        request.session['eid']=emp.username
-                                        return redirect('empdash')
-                                pass
-                        except LoginInfo.DoesNotExist:
-                                messages.warning(request, "Invailid username or password")
-                                return redirect('userlogin')
-        return render(request, "userlogin.html")
+    return portal_login(request, "employee", "eid", "userlogin", "empdash")
+
 
 def forgot_password(request):
     if request.GET.get('action') == 'cancel':
