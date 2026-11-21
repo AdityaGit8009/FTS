@@ -30,7 +30,7 @@ DEBUG = os.environ.get('FTS_DEBUG', 'true').strip().lower() in {'1', 'true', 'ye
 if not DEBUG and not os.environ.get('FTS_SECRET_KEY'):
     raise ImproperlyConfigured('Set FTS_SECRET_KEY when FTS_DEBUG is disabled.')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get('FTS_ALLOWED_HOSTS', '').split(',') if host.strip()]
 
 
 # Application definition
