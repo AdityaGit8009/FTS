@@ -90,3 +90,15 @@ class FileRoutingTests(TrackerFixtures, TestCase):
         page = self.client.get(reverse("forwardfile", args=[file.pk]))
         self.assertContains(page, '<optgroup label="Finance">')
         self.assertContains(page, f'<option value="{self.reviewer.pk}">')
+
+    def test_invalid_file_metadata_is_redisplayed_without_creating_a_file(self):
+        self.sign_in(self.author)
+        response = self.client.post(reverse("initiatefile"), {
+            "title": "   ", "subject": "Keep this description", "priority": "UNKNOWN",
+            "remarks": "Keep this remark", "emp_id": self.reviewer.pk,
+        })
+        self.assertEqual(set(response.context["form"].errors), {"title", "priority"})
+        self.assertContains(response, "Keep this description")
+        self.assertContains(response, "Keep this remark")
+        self.assertContains(response, f'value="{self.reviewer.pk}" selected')
+        self.assertFalse(File.objects.exists())

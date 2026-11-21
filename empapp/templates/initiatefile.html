@@ -24,46 +24,13 @@
           {% csrf_token %}
           
           <div class="row g-3">
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">File Title / Heading</label>
-                <input type="text" name="title" class="form-control" placeholder="e.g. Purchase Invoice Approval Request" required>
-              </div>
-            </div>
-
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Subject Details / Description</label>
-                <textarea name="subject" rows="4" class="form-control" placeholder="Provide detailed subject description..." required></textarea>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Priority Level</label>
-                <select name="priority" class="form-select" required>
-                  <option value="LOW">Low</option>
-                  <option value="MEDIUM" selected>Medium</option>
-                  <option value="HIGH">High</option>
-                  <option value="URGENT">Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Document Attachment</label>
-                <input type="file" name="attachment" class="form-control">
-                <small class="text-muted">Optionally upload PDF, Word document, or image (Max: 5MB)</small>
-              </div>
-            </div>
-
+            {% include 'form_fields.html' %}
             {% include 'assignee_field.html' %}
 
             <div class="col-md-12">
               <div class="form-group mb-4">
-                <label class="form-label fw-semibold text-dark">Remarks / Comments (Optional)</label>
-                <input type="text" name="remarks" class="form-control" placeholder="e.g. Initiating file for audit purposes">
+                <label for="id_remarks" class="form-label fw-semibold text-dark">Remarks / Comments (Optional)</label>
+                <input type="text" name="remarks" id="id_remarks" value="{{ request.POST.remarks }}" class="form-control" placeholder="e.g. Initiating file for audit purposes">
               </div>
             </div>
 

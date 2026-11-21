@@ -2,6 +2,7 @@ from django.shortcuts import render,redirect
 from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Q, Prefetch
+from mainapp.forms import FileDetailsForm
 from mainapp.models import *
 from .forms import AssignmentForm
 
@@ -113,27 +114,18 @@ def initiatefile(request):
         messages.error(request, "Employee profile not found")
         return redirect('userlogin')
         
-    assignment = AssignmentForm(request.POST if request.method == "POST" else None, employee=emp, allow_self=True)
-    
-    if request.method == "POST" and assignment.is_valid():
-        title = request.POST.get('title')
-        subject = request.POST.get('subject')
-        priority = request.POST.get('priority')
-        attachment = request.FILES.get('attachment')
-        remarks = request.POST.get('remarks', '')
-        
-        target_emp = assignment.cleaned_data["emp_id"] or emp
+    data = request.POST if request.method == "POST" else None
+    details = FileDetailsForm(data, request.FILES)
+    assignment = AssignmentForm(data, employee=emp, allow_self=True)
 
-        file_obj = File.objects.create(
-            title=title,
-            subject=subject,
-            initiated_by=emp,
-            current_holder=target_emp,
-            priority=priority,
-            attachment=attachment,
-            status="OPEN"
-        )
-        
+    if request.method == "POST" and details.is_valid() and assignment.is_valid():
+        target_emp = assignment.cleaned_data["emp_id"] or emp
+        remarks = request.POST.get("remarks", "").strip()
+        file_obj = details.save(commit=False)
+        file_obj.initiated_by = emp
+        file_obj.current_holder = target_emp
+        file_obj.save()
+
         # Log CREATE action
         FileMovement.objects.create(
             file=file_obj,
@@ -150,6 +142,7 @@ def initiatefile(request):
         'eid': eid,
         'emp': emp,
         'assignment': assignment,
+        'form': details,
     }
     return render(request, "initiatefile.html", context)
 
