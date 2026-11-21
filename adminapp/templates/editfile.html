@@ -32,78 +32,10 @@
           {% csrf_token %}
           
           <div class="row g-3">
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">File Title</label>
-                <input type="text" name="title" class="form-control" value="{{ file.title }}" required>
-              </div>
-            </div>
-
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Subject / Description</label>
-                <textarea name="subject" rows="4" class="form-control" required>{{ file.subject }}</textarea>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Current Status</label>
-                <select name="status" class="form-select" required>
-                  <option value="OPEN" {% if file.status == 'OPEN' %}selected{% endif %}>Open</option>
-                  <option value="IN_PROGRESS" {% if file.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
-                  <option value="CLOSED" {% if file.status == 'CLOSED' %}selected{% endif %}>Closed</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Priority Level</label>
-                <select name="priority" class="form-select" required>
-                  <option value="LOW" {% if file.priority == 'LOW' %}selected{% endif %}>Low</option>
-                  <option value="MEDIUM" {% if file.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
-                  <option value="HIGH" {% if file.priority == 'HIGH' %}selected{% endif %}>High</option>
-                  <option value="URGENT" {% if file.priority == 'URGENT' %}selected{% endif %}>Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Current Holder (Assignee)</label>
-                <select name="current_holder" class="form-select select2-basic" required>
-                  {% for emp in employees %}
-                  <option value="{{ emp.id }}" {% if file.current_holder.id == emp.id %}selected{% endif %}>
-                    {{ emp.name }} ({{ emp.designation }} - {{ emp.department.dept_name }})
-                  </option>
-                  {% endfor %}
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-12">
-              <div class="form-group mb-4">
-                <label class="form-label fw-semibold text-dark">Document Attachment</label>
-                {% if file.attachment %}
-                <div class="p-3 border rounded mb-3 bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
-                  <div class="d-flex align-items-center gap-2">
-                    <i class="ti ti-file-text text-primary fs-3"></i>
-                    <div>
-                      <span class="d-block text-dark fw-medium text-truncate" style="max-width: 300px;">{{ file.attachment.name }}</span>
-                      <small class="text-muted">Currently attached document</small>
-                    </div>
-                  </div>
-                  <a href="{% url 'file_attachment' file.pk %}" class="btn btn-sm btn-outline-primary" download>
-                    <i class="ti ti-download me-1"></i> Download
-                  </a>
-                </div>
-                {% endif %}
-                <input type="file" name="attachment" class="form-control">
-                <small class="text-muted d-block mt-1">Upload a PDF, Word document, or image to update the attached document.</small>
-              </div>
-            </div>
-
+            {% include 'form_fields.html' %}
+            {% if file.attachment %}
+              <p><a href="{% url 'file_attachment' file.pk %}" download>Download current attachment</a></p>
+            {% endif %}
             <div class="col-12 text-end">
               <button type="submit" class="btn btn-primary px-4 py-2">
                 <i class="ti ti-circle-check me-1"></i> Save Changes

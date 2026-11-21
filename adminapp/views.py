@@ -1,7 +1,8 @@
 from django.shortcuts import render,redirect
 from django.contrib import messages
 from django.views.decorators.http import require_POST
-from django.utils import timezone
+from .file_edits import update_file
+from .forms import AdminFileForm
 from mainapp.access import admin_required
 from mainapp.models import Department, Employee, File, FileMovement, LoginInfo
 from django.db.models import ProtectedError
@@ -289,73 +290,22 @@ def viewallfiles(request):
 
 @admin_required
 def editfile(request, id):
-    adminid = request.session.get('adminid')
-    try:
-        file_obj = File.objects.get(id=id)
-    except File.DoesNotExist:
-        messages.error(request, "File not found")
-        return redirect('viewallfiles')
-        
-    employees = Employee.objects.all()
-    
     if request.method == "POST":
-        title = request.POST.get('title')
-        subject = request.POST.get('subject')
-        status = request.POST.get('status')
-        priority = request.POST.get('priority')
-        holder_id = request.POST.get('current_holder')
-        
-        try:
-            new_holder = Employee.objects.get(id=holder_id)
-        except Employee.DoesNotExist:
-            messages.error(request, "Employee not found")
-            return redirect('viewallfiles')
-            
-        old_holder = file_obj.current_holder
-        
-        file_obj.title = title
-        file_obj.subject = subject
-        file_obj.status = status
-        file_obj.priority = priority
-        file_obj.current_holder = new_holder
-        
-        # If admin changed holder, log forward movement
-        if old_holder != new_holder:
-            FileMovement.objects.create(
-                file=file_obj,
-                from_employee=old_holder,
-                to_employee=new_holder,
-                action="FORWARD",
-                remarks="Reassigned by Administrator"
-            )
-            
-        # File attachment update (if uploaded)
-        attachment_file = request.FILES.get('attachment')
-        if attachment_file:
-            file_obj.attachment = attachment_file
-            
-        if status == 'CLOSED':
-            file_obj.closed_at = timezone.now()
-            FileMovement.objects.create(
-                file=file_obj,
-                from_employee=new_holder,
-                to_employee=None,
-                action="CLOSE",
-                remarks="Closed by Administrator"
-            )
-        else:
-            file_obj.closed_at = None
-            
-        file_obj.save()
-        messages.success(request, "File updated successfully")
-        return redirect('viewallfiles')
-        
-    context = {
-        'adminid': adminid,
-        'file': file_obj,
-        'employees': employees,
-    }
-    return render(request, "editfile.html", context)
+        form = update_file(id, request.POST, request.FILES)
+        if form is not None and form.is_valid():
+            messages.success(request, "File updated successfully.")
+            return redirect("viewallfiles")
+    else:
+        file = File.objects.filter(pk=id).first()
+        form = AdminFileForm(instance=file) if file else None
+
+    if form is None:
+        messages.error(request, "File not found.")
+        return redirect("viewallfiles")
+    return render(request, "editfile.html", {
+        "adminid": request.session["adminid"], "file": form.instance, "form": form,
+    })
+
 
 @admin_required
 @require_POST

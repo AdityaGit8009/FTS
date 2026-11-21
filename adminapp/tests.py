@@ -59,3 +59,30 @@ class DirectoryAccessTests(TrackerFixtures, TestCase):
         self.assertContains(self.client.get(reverse("viewfiles")), f'action="{url}"')
         self.client.post(url)
         self.assertFalse(File.objects.filter(pk=file.pk).exists())
+
+
+class FileAdministrationTests(TrackerFixtures, TestCase):
+    def setUp(self):
+        self.sign_in()
+        self.file = File.objects.create(title="Order", initiated_by=self.author, current_holder=self.author)
+        self.url = reverse("editfile", args=[self.file.pk])
+
+    def test_invalid_holder_and_status_do_not_change_file_or_history(self):
+        response = self.client.post(self.url, {
+            "title": "Changed", "priority": "LOW", "current_holder": "invalid", "status": "INVALID",
+        })
+        self.assertEqual(set(response.context["form"].errors), {"current_holder", "status"})
+        self.file.refresh_from_db()
+        self.assertEqual(self.file.title, "Order")
+        self.assertFalse(self.file.movements.exists())
+
+    def test_editing_a_closed_record_keeps_its_original_closure(self):
+        data = {"title": "Order", "priority": "HIGH", "current_holder": self.reviewer.pk, "status": "CLOSED"}
+        self.client.post(self.url, data)
+        self.file.refresh_from_db()
+        closed_at = self.file.closed_at
+        self.assertIsNotNone(closed_at)
+        self.client.post(self.url, {**data, "title": "Final order"})
+        self.file.refresh_from_db()
+        self.assertEqual(self.file.closed_at, closed_at)
+        self.assertEqual(list(self.file.movements.values_list("action", flat=True)), ["FORWARD", "CLOSE"])
