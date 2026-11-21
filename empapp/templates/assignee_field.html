@@ -1,0 +1,19 @@
+<div class="col-md-6">
+  <label for="id_emp_id" class="form-label fw-semibold text-dark">Assignee</label>
+  <select class="form-select" id="id_emp_id" name="emp_id"
+          {% if assignment.emp_id.field.required %}required{% endif %}
+          {% if assignment.emp_id.errors %}aria-invalid="true" aria-describedby="id_emp_id_errors"{% endif %}>
+    <option value="">{% if assignment.emp_id.field.required %}Choose an employee{% else %}Keep with me{% endif %}</option>
+    {% regroup assignment.recipients by department as departments %}
+    {% for department in departments %}
+      <optgroup label="{{ department.grouper.dept_name }}">
+        {% for employee in department.list %}
+          <option value="{{ employee.pk }}"{% if assignment.emp_id.value == employee.pk|stringformat:"s" %} selected{% endif %}>{{ employee.name }} ({{ employee.designation }})</option>
+        {% endfor %}
+      </optgroup>
+    {% endfor %}
+  </select>
+  {% if assignment.emp_id.errors %}
+    <div id="id_emp_id_errors" class="text-danger" role="alert">{{ assignment.emp_id.errors }}</div>
+  {% endif %}
+</div>

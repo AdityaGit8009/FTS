@@ -72,3 +72,21 @@ class FileRoutingTests(TrackerFixtures, TestCase):
             response = self.client.get(reverse("viewfiles"))
         self.assertContains(response, "Additional record 3")
         self.assertEqual(len(many), len(one))
+
+    def test_optional_assignee_and_invalid_forward(self):
+        self.sign_in(self.author)
+        data = {"title": "Local record", "subject": "", "priority": "LOW"}
+        invalid = self.client.post(reverse("initiatefile"), {**data, "emp_id": "missing"})
+        self.assertFormError(invalid.context["assignment"], "emp_id", "Select a valid choice. That choice is not one of the available choices.")
+        self.assertFalse(File.objects.exists())
+        self.client.post(reverse("initiatefile"), data)
+        file = File.objects.get()
+        self.assertEqual(file.current_holder, self.author)
+        for recipient in ("", "invalid", self.author.pk, 99999):
+            response = self.client.post(reverse("forwardfile", args=[file.pk]), {"emp_id": recipient})
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.context["assignment"].errors)
+        self.assertEqual(file.movements.count(), 1)
+        page = self.client.get(reverse("forwardfile", args=[file.pk]))
+        self.assertContains(page, '<optgroup label="Finance">')
+        self.assertContains(page, f'<option value="{self.reviewer.pk}">')

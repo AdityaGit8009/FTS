@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.utils import timezone
 from django.db.models import Q, Prefetch
 from mainapp.models import *
+from .forms import AssignmentForm
 
 
 # Create your views here.
@@ -112,23 +113,17 @@ def initiatefile(request):
         messages.error(request, "Employee profile not found")
         return redirect('userlogin')
         
-    departments = Department.objects.all()
-    employees = Employee.objects.exclude(id=emp.id)
+    assignment = AssignmentForm(request.POST if request.method == "POST" else None, employee=emp, allow_self=True)
     
-    if request.method == "POST":
+    if request.method == "POST" and assignment.is_valid():
         title = request.POST.get('title')
         subject = request.POST.get('subject')
         priority = request.POST.get('priority')
         attachment = request.FILES.get('attachment')
         remarks = request.POST.get('remarks', '')
         
-        target_emp_id = request.POST.get('emp_id')
-        
-        try:
-            target_emp = Employee.objects.get(id=target_emp_id)
-        except Employee.DoesNotExist:
-            target_emp = emp  # keep with self if not specified
-            
+        target_emp = assignment.cleaned_data["emp_id"] or emp
+
         file_obj = File.objects.create(
             title=title,
             subject=subject,
@@ -154,8 +149,7 @@ def initiatefile(request):
     context = {
         'eid': eid,
         'emp': emp,
-        'departments': departments,
-        'employees': employees,
+        'assignment': assignment,
     }
     return render(request, "initiatefile.html", context)
 
@@ -271,19 +265,11 @@ def forwardfile(request, id):
         messages.error(request, "You cannot forward this file")
         return redirect('viewfiles')
         
-    departments = Department.objects.all()
-    employees = Employee.objects.exclude(id=emp.id)
-    
-    if request.method == "POST":
-        target_emp_id = request.POST.get('emp_id')
-        remarks = request.POST.get('remarks', '')
-        
-        try:
-            target_emp = Employee.objects.get(id=target_emp_id)
-        except Employee.DoesNotExist:
-            messages.error(request, "Invalid employee selected")
-            return redirect('viewfiles')
-            
+    assignment = AssignmentForm(request.POST if request.method == "POST" else None, employee=emp)
+    if request.method == "POST" and assignment.is_valid():
+        target_emp = assignment.cleaned_data["emp_id"]
+        remarks = request.POST.get("remarks", "")
+
         file_obj.current_holder = target_emp
         if file_obj.status == "OPEN":
             file_obj.status = "IN_PROGRESS"
@@ -304,8 +290,7 @@ def forwardfile(request, id):
         'eid': eid,
         'emp': emp,
         'file': file_obj,
-        'departments': departments,
-        'employees': employees,
+        'assignment': assignment,
     }
     return render(request, "forwardfile.html", context)
 

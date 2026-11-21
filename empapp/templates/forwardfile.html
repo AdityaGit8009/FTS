@@ -33,28 +33,7 @@
           {% csrf_token %}
           
           <div class="row g-3">
-            <!-- Department Selection -->
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Target Department</label>
-                <select id="dept_select" class="form-select" required>
-                  <option value="">-- Choose Department --</option>
-                  {% for dept in departments %}
-                  <option value="{{ dept.id }}">{{ dept.dept_name }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-            </div>
-
-            <!-- Employee Selection -->
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Target Assignee (Employee)</label>
-                <select id="emp_select" name="emp_id" class="form-select" disabled>
-                  <option value="">-- Select Department First --</option>
-                </select>
-              </div>
-            </div>
+            {% include 'assignee_field.html' %}
 
             <!-- Remarks -->
             <div class="col-md-12">
@@ -81,52 +60,5 @@
     background-color: rgba(99, 102, 241, 0.1) !important;
   }
 </style>
-
-<!-- JS for Dynamic Dropdowns Filtering -->
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const deptSelect = document.getElementById('dept_select');
-    const empSelect = document.getElementById('emp_select');
-
-    const employees = [
-      {% for employee in employees %}
-      {
-        id: "{{ employee.id }}",
-        name: "{{ employee.name }}",
-        designation: "{{ employee.designation }}",
-        deptId: "{{ employee.department.id }}"
-      },
-      {% endfor %}
-    ];
-
-    deptSelect.addEventListener('change', function() {
-      const selectedDeptId = this.value;
-      empSelect.innerHTML = '<option value="">-- Select Employee --</option>';
-
-      if (selectedDeptId) {
-        const filteredEmps = employees.filter(emp => emp.deptId === selectedDeptId);
-        
-        if (filteredEmps.length > 0) {
-          filteredEmps.forEach(emp => {
-            const option = document.createElement('option');
-            option.value = emp.id;
-            option.textContent = `${emp.name} (${emp.designation})`;
-            empSelect.appendChild(option);
-          });
-          empSelect.disabled = false;
-          empSelect.required = true;
-        } else {
-          empSelect.innerHTML = '<option value="">No employees found in this department</option>';
-          empSelect.disabled = true;
-          empSelect.required = false;
-        }
-      } else {
-        empSelect.innerHTML = '<option value="">-- Select Department First --</option>';
-        empSelect.disabled = true;
-        empSelect.required = false;
-      }
-    });
-  });
-</script>
 
 {% endblock %}
