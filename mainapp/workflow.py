@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Q
 
 from django.utils import timezone
 
@@ -59,3 +60,16 @@ def close(file, initiator, remarks):
             file=file, from_employee=initiator, action="CLOSE", remarks=remarks or "Closed",
         )
     return bool(updated)
+
+
+@transaction.atomic
+def save_employee_details(form, employee):
+    file = form.instance
+    eligible = File.objects.select_for_update().filter(
+        Q(current_holder=employee) | Q(initiated_by=employee), pk=file.pk,
+    ).first()
+    if eligible is None:
+        return False
+    if form.changed_data:
+        file.save(update_fields=form.changed_data)
+    return True

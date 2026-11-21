@@ -9,7 +9,7 @@
         <i class="ti ti-edit text-primary" style="font-size: 2rem;"></i>
       </div>
       <div>
-        <h3 class="mb-0 fw-bold">Edit File Spec</h3>
+        <h3 class="mb-0 fw-bold">Edit File</h3>
         <p class="text-muted mb-0">Modify file title, details, priority, or replace file attachment</p>
       </div>
     </div>
@@ -32,38 +32,7 @@
           {% csrf_token %}
           
           <div class="row g-3">
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">File Title</label>
-                <input type="text" name="title" class="form-control" value="{{ file.title }}" required>
-              </div>
-            </div>
-
-            <div class="col-md-12">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Subject / Details</label>
-                <textarea name="subject" rows="4" class="form-control" required>{{ file.subject }}</textarea>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Priority Level</label>
-                <select name="priority" class="form-select" required>
-                  <option value="LOW" {% if file.priority == 'LOW' %}selected{% endif %}>Low</option>
-                  <option value="MEDIUM" {% if file.priority == 'MEDIUM' %}selected{% endif %}>Medium</option>
-                  <option value="HIGH" {% if file.priority == 'HIGH' %}selected{% endif %}>High</option>
-                  <option value="URGENT" {% if file.priority == 'URGENT' %}selected{% endif %}>Urgent</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label fw-semibold text-dark">Attachment</label>
-                <input type="file" name="attachment" class="form-control">
-              </div>
-            </div>
+            {% include 'form_fields.html' %}
 
             {% if file.attachment %}
             <div class="col-md-12">

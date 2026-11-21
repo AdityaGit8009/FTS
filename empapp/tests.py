@@ -130,3 +130,16 @@ class FileRoutingTests(TrackerFixtures, TestCase):
                 workflow.handoff(file, self.author, self.reviewer, "FORWARD", "")
         file.refresh_from_db()
         self.assertEqual((file.current_holder, file.status), (self.author, "OPEN"))
+
+    def test_employee_edits_validate_metadata_and_preserve_assignments(self):
+        file = File.objects.create(title="Original", initiated_by=self.author, current_holder=self.reviewer)
+        url = reverse("emp_editfile", args=[file.pk])
+        self.sign_in(self.reviewer)
+        self.client.post(url, {"title": "", "priority": "INVALID"})
+        file.refresh_from_db()
+        self.assertEqual(file.title, "Original")
+        self.client.post(url, {"title": "  Corrected  ", "priority": "HIGH", "subject": ""})
+        self.sign_in(self.colleague)
+        self.client.post(url, {"title": "Unrelated change", "priority": "LOW"})
+        file.refresh_from_db()
+        self.assertEqual((file.title, file.priority, file.current_holder), ("Corrected", "HIGH", self.reviewer))

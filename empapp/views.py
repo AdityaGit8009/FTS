@@ -162,30 +162,19 @@ def emp_editfile(request, id):
         messages.error(request, "File not found")
         return redirect("viewfiles")
 
-    # Check permissions
-    if file_obj.current_holder != emp and file_obj.initiated_by != emp:
-        messages.error(request, "Unauthorized to edit this file")
-        return redirect('viewfiles')
-        
-    if request.method == "POST":
-        file_obj.title = request.POST.get('title')
-        file_obj.subject = request.POST.get('subject')
-        file_obj.priority = request.POST.get('priority')
-        
-        attachment_file = request.FILES.get('attachment')
-        if attachment_file:
-            file_obj.attachment = attachment_file
-            
-        file_obj.save()
-        messages.success(request, "File updated successfully!")
-        return redirect('viewfiles')
-        
-    context = {
-        'eid': eid,
-        'emp': emp,
-        'file': file_obj,
-    }
-    return render(request, "emp_editfile.html", context)
+    if emp.pk not in (file_obj.current_holder_id, file_obj.initiated_by_id):
+        messages.error(request, "You cannot edit this file.")
+        return redirect("viewfiles")
+
+    form = FileDetailsForm(request.POST if request.method == "POST" else None, request.FILES, instance=file_obj)
+    if request.method == "POST" and form.is_valid():
+        if workflow.save_employee_details(form, emp):
+            messages.success(request, "File updated successfully.")
+        else:
+            messages.error(request, "The file assignment changed. Refresh your queue.")
+        return redirect("viewfiles")
+    return render(request, "emp_editfile.html", {"eid": eid, "emp": emp, "file": file_obj, "form": form})
+
 
 @employee_required
 @require_POST
