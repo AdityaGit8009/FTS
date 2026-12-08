@@ -144,11 +144,23 @@ python -m pip install -r requirements.txt
 
 ### 5. Prepare the database
 
-```bash
+Choose local paths before migrating. Keep the same shell open for the development server so it uses those paths. Provision test users in the new database.
+
+**Windows PowerShell**
+
+```powershell
+$env:FTS_SQLITE_PATH = Join-Path $env:TEMP 'fts-local.sqlite3'
+$env:FTS_MEDIA_ROOT = Join-Path $env:TEMP 'fts-local-media'
 python manage.py migrate
 ```
 
-> The repository already contains a development SQLite database. For a fresh environment, use a new local database and provide your own test users rather than relying on any checked-in account records.
+**macOS and Linux**
+
+```bash
+export FTS_SQLITE_PATH="${TMPDIR:-/tmp}/fts-local.sqlite3"
+export FTS_MEDIA_ROOT="${TMPDIR:-/tmp}/fts-local-media"
+python manage.py migrate
+```
 
 ### 6. Run the development server
 
