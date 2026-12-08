@@ -266,3 +266,12 @@ Run `python manage.py test --noinput` to execute the Django tests against a disp
 [Open the read-only preview](https://adityagit-fts-workflow.vercel.app) to explore file movement history using synthetic records. The preview serves a static report snapshot, with browsing and filtering handled in the browser.
 
 After installing the application dependencies, run `python tools/generate-preview.py` from the repository root to regenerate the report from an isolated SQLite in-memory database. Serve `preview/` with a static server to open the preview locally.
+
+To package the same four files for Vercel, run the staging command below with a fresh directory. Link that directory to the preview project before deploying.
+
+```sh
+node tools/stage-preview.mjs ../workflow-preview-release
+cd ../workflow-preview-release
+vercel link --project adityagit-fts-workflow
+vercel deploy --prod --prebuilt
+```
