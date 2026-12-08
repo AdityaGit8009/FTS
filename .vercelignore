@@ -1,0 +1,4 @@
+*
+!preview/
+!preview/**
+!vercel.json

@@ -260,3 +260,9 @@ The default setup opens the included development database. Set the following env
 If an existing installation used the old development signing key, users may need to sign in again when the key changes.
 
 Run `python manage.py test --noinput` to execute the Django tests against a disposable database. GitHub runs this suite on pushes and pull requests.
+
+## Public preview
+
+[Open the read-only preview](https://adityagit-fts-workflow.vercel.app) to explore file movement history using synthetic records. The preview serves a static report snapshot, with browsing and filtering handled in the browser.
+
+After installing the application dependencies, run `python tools/generate-preview.py` from the repository root to regenerate the report from an isolated SQLite in-memory database. Serve `preview/` with a static server to open the preview locally.

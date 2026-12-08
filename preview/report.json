@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "name": "Procurement checklist",
+      "summary": "DEMO-001 · Current assignment: Intake desk",
+      "metrics": [
+        [
+          "Status",
+          "Open"
+        ],
+        [
+          "Priority",
+          "Medium"
+        ],
+        [
+          "Recorded events",
+          1
+        ]
+      ],
+      "columns": [
+        "Action",
+        "From",
+        "To",
+        "Note"
+      ],
+      "rows": [
+        [
+          "Create",
+          "Intake desk",
+          "Intake desk",
+          "Checklist added to the intake queue."
+        ]
+      ]
+    },
+    {
+      "name": "Handbook update",
+      "summary": "DEMO-002 · Current assignment: Records review",
+      "metrics": [
+        [
+          "Status",
+          "In Progress"
+        ],
+        [
+          "Priority",
+          "High"
+        ],
+        [
+          "Recorded events",
+          2
+        ]
+      ],
+      "columns": [
+        "Action",
+        "From",
+        "To",
+        "Note"
+      ],
+      "rows": [
+        [
+          "Create",
+          "Intake desk",
+          "Intake desk",
+          "Draft handbook entered for review."
+        ],
+        [
+          "Forward",
+          "Intake desk",
+          "Records review",
+          "Send to records for review."
+        ]
+      ]
+    },
+    {
+      "name": "Training room schedule",
+      "summary": "DEMO-003 · Current assignment: Records review",
+      "metrics": [
+        [
+          "Status",
+          "Closed"
+        ],
+        [
+          "Priority",
+          "Low"
+        ],
+        [
+          "Recorded events",
+          4
+        ]
+      ],
+      "columns": [
+        "Action",
+        "From",
+        "To",
+        "Note"
+      ],
+      "rows": [
+        [
+          "Create",
+          "Intake desk",
+          "Records review",
+          "Schedule sent for a records check."
+        ],
+        [
+          "Forward",
+          "Records review",
+          "Archive desk",
+          "Confirm the retention period."
+        ],
+        [
+          "Return",
+          "Archive desk",
+          "Records review",
+          "Return to records with retention details."
+        ],
+        [
+          "Close",
+          "Intake desk",
+          "—",
+          "Intake completed the review."
+        ]
+      ]
+    }
+  ]
+}
