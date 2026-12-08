@@ -1,7 +1,7 @@
 from django.shortcuts import render,redirect
 from.models import LoginInfo, Employee
 from django.contrib import messages
-import random
+from secrets import compare_digest, randbelow
 from django.core.mail import send_mail
 from django.utils import timezone
 
@@ -51,7 +51,7 @@ def forgot_password(request):
             try:
                 emp = Employee.objects.get(email=email_input)
                 # Generate OTP
-                otp = str(random.randint(100000, 999999))
+                otp = str(100000 + randbelow(900000))
                 request.session['reset_email'] = email_input
                 request.session['otp'] = otp
                 request.session['otp_time'] = timezone.now().timestamp()
@@ -79,7 +79,7 @@ def forgot_password(request):
                 # Handle resending OTP
                 try:
                     emp = Employee.objects.get(email=email)
-                    otp = str(random.randint(100000, 999999))
+                    otp = str(100000 + randbelow(900000))
                     request.session['otp'] = otp
                     request.session['otp_time'] = timezone.now().timestamp()
                     
@@ -106,7 +106,7 @@ def forgot_password(request):
                 if 'otp_time' in request.session: del request.session['otp_time']
                 return redirect('forgot_password')
                 
-            if otp_input == session_otp:
+            if otp_input and session_otp and otp_input.isascii() and compare_digest(otp_input, session_otp):
                 # OTP is correct! Reset password to '12345678'
                 try:
                     emp = Employee.objects.get(email=email)
